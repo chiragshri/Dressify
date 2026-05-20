@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dressify — Admin Command Center</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.15.4/css/all.css">
+<style>
+:root {
+  --bg:       #0a0c10;
+  --surf:     #111318;
+  --surf2:    #191c24;
+  --border:   rgba(255,255,255,0.06);
+  --teal:     #088178;
+  --teal-lt:  #0ab3a8;
+  --gold:     #f0c060;
+  --rose:     #f06080;
+  --violet:   #8b6dff;
+  --text:     #eef0f4;
+  --muted:    #6b7280;
+  --r:        14px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+
+/* noise */
+body::after{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");pointer-events:none;z-index:0;}
+
+/* ─── SIDEBAR ─── */
+.sidebar{position:fixed;left:0;top:0;bottom:0;width:240px;background:var(--surf);border-right:1px solid var(--border);display:flex;flex-direction:column;z-index:100;}
+.sb-brand{padding:30px 24px 22px;border-bottom:1px solid var(--border);}
+.sb-brand .wordmark{font-family:'Syne',sans-serif;font-size:24px;font-weight:800;background:linear-gradient(135deg,var(--teal-lt) 30%,var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:-0.5px;}
+.sb-brand .sub{font-size:10px;letter-spacing:2.5px;text-transform:uppercase;color:var(--muted);margin-top:5px;}
+.sb-nav{flex:1;padding:18px 10px;display:flex;flex-direction:column;gap:2px;overflow-y:auto;}
+.nav-grp-label{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);padding:14px 14px 5px;}
+.nav-item{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:10px;font-size:13.5px;color:var(--muted);cursor:pointer;transition:all .2s;text-decoration:none;border:1px solid transparent;}
+.nav-item i{width:16px;text-align:center;font-size:13px;}
+.nav-item:hover{color:var(--text);background:var(--surf2);}
+.nav-item.active{color:var(--teal-lt);background:rgba(8,129,120,.13);border-color:rgba(8,129,120,.22);}
+.sb-footer{padding:16px 14px;border-top:1px solid var(--border);}
+.profile-row{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:10px;background:var(--surf2);}
+.profile-av{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--teal),var(--violet));display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:14px;color:#fff;flex-shrink:0;}
+.profile-info{flex:1;min-width:0;}
+.profile-info .pname{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.profile-info .prole{font-size:11px;color:var(--teal-lt);}
+.logout-btn{color:var(--muted);cursor:pointer;font-size:14px;transition:color .2s;background:none;border:none;padding:4px;}
+.logout-btn:hover{color:var(--rose);}
+
+/* ─── MAIN ─── */
+.main{margin-left:240px;padding:34px 38px;min-height:100vh;position:relative;z-index:1;}
+.topbar{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:34px;}
+.page-title{font-family:'Syne',sans-serif;font-size:30px;font-weight:800;letter-spacing:-0.8px;line-height:1.1;}
+.page-title span{color:var(--teal-lt);}
+.page-sub{color:var(--muted);font-size:13.5px;margin-top:5px;}
+.clock{text-align:right;}
+.clock .ct{font-family:'Syne',sans-serif;font-size:26px;font-weight:800;line-height:1;}
+.clock .cd{font-size:12px;color:var(--muted);margin-top:4px;}
+
+/* ─── STAT CARDS ─── */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px;}
+.scard{background:var(--surf);border:1px solid var(--border);border-radius:var(--r);padding:22px 22px 18px;position:relative;overflow:hidden;transition:transform .2s,box-shadow .2s;animation:fadeUp .45s ease both;}
+.scard:hover{transform:translateY(-3px);box-shadow:0 16px 48px rgba(0,0,0,.35);}
+.scard::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;}
+.scard.c-teal::before{background:linear-gradient(90deg,var(--teal),var(--teal-lt));}
+.scard.c-gold::before{background:linear-gradient(90deg,#b87d2a,var(--gold));}
+.scard.c-rose::before{background:linear-gradient(90deg,#c02050,var(--rose));}
+.scard.c-violet::before{background:linear-gradient(90deg,#5030b0,var(--violet));}
+.scard .ic{position:absolute;top:20px;right:20px;width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:15px;}
+.scard.c-teal .ic{background:rgba(8,129,120,.18);color:var(--teal-lt);}
+.scard.c-gold .ic{background:rgba(240,192,96,.14);color:var(--gold);}
+.scard.c-rose .ic{background:rgba(240,96,128,.14);color:var(--rose);}
+.scard.c-violet .ic{background:rgba(139,109,255,.14);color:var(--violet);}
+.scard .slabel{font-size:10px;letter-spacing:1.8px;text-transform:uppercase;color:var(--muted);margin-bottom:10px;}
+.scard .sval{font-family:'Syne',sans-serif;font-size:32px;font-weight:800;letter-spacing:-1.5px;line-height:1;}
+.scard .strend{font-size:12px;color:var(--muted);margin-top:8px;}
+
+/* ─── PANEL ─── */
+.panel{background:var(--surf);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;animation:fadeUp .45s ease both;}
+.ph{display:flex;align-items:center;justify-content:space-between;padding:17px 22px;border-bottom:1px solid var(--border);}
+.pt{font-family:'Syne',sans-serif;font-size:14.5px;font-weight:700;}
+.pt i{color:var(--teal-lt);margin-right:8px;font-size:13px;}
+.pbadge{background:var(--surf2);color:var(--muted);font-size:11px;padding:4px 11px;border-radius:20px;}
+.grid21{display:grid;grid-template-columns:2fr 1fr;gap:18px;margin-bottom:20px;}
+.grid11{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:20px;}
+
+/* ─── BAR CHART ─── */
+.barchart{padding:20px 22px;}
+.brow{display:flex;align-items:center;gap:12px;margin-bottom:13px;}
+.blabel{font-size:12px;color:var(--muted);width:90px;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-transform:capitalize;}
+.btrack{flex:1;height:7px;background:var(--surf2);border-radius:4px;overflow:hidden;}
+.bfill{height:100%;border-radius:4px;transition:width 1s cubic-bezier(.16,1,.3,1);width:0;}
+.bamt{font-size:12px;font-weight:600;width:65px;text-align:right;flex-shrink:0;}
+
+/* ─── DONUT ─── */
+.donut-wrap{padding:20px 22px;display:flex;align-items:center;gap:22px;}
+.dlegend{display:flex;flex-direction:column;gap:9px;flex:1;}
+.dleg-item{display:flex;align-items:center;gap:8px;font-size:12.5px;}
+.dleg-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
+.dleg-val{margin-left:auto;font-weight:600;padding-left:12px;}
+
+/* ─── TABLE ─── */
+.dtable{width:100%;border-collapse:collapse;font-size:13.5px;}
+.dtable th{padding:11px 20px;text-align:left;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);font-weight:600;background:var(--surf2);border-bottom:1px solid var(--border);}
+.dtable td{padding:12px 20px;border-bottom:1px solid var(--border);vertical-align:middle;}
+.dtable tr:last-child td{border-bottom:none;}
+.dtable tr:hover td{background:rgba(255,255,255,.02);}
+.pill{display:inline-flex;align-items:center;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;}
+.p-teal{background:rgba(8,129,120,.18);color:var(--teal-lt);}
+.p-gold{background:rgba(240,192,96,.14);color:var(--gold);}
+.p-rose{background:rgba(240,96,128,.14);color:var(--rose);}
+.p-vio{background:rgba(139,109,255,.14);color:var(--violet);}
+.p-grey{background:rgba(255,255,255,.07);color:var(--muted);}
+.av{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--teal),var(--violet));display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;margin-right:9px;flex-shrink:0;vertical-align:middle;}
+
+/* ─── ACTIVITY ─── */
+.aitem{display:flex;align-items:flex-start;gap:13px;padding:13px 22px;border-bottom:1px solid var(--border);transition:background .15s;}
+.aitem:last-child{border-bottom:none;}
+.aitem:hover{background:rgba(255,255,255,.02);}
+.aico{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;}
+.aico.tl{background:rgba(8,129,120,.18);color:var(--teal-lt);}
+.aico.gl{background:rgba(240,192,96,.13);color:var(--gold);}
+.aico.rl{background:rgba(240,96,128,.13);color:var(--rose);}
+.aico.vl{background:rgba(139,109,255,.13);color:var(--violet);}
+.atxt{flex:1;}
+.atxt .amain{font-size:13.5px;}
+.atxt .asub{font-size:12px;color:var(--muted);margin-top:2px;}
+.atime{font-size:11px;color:var(--muted);white-space:nowrap;margin-top:3px;}
+
+/* ─── DANGER ─── */
+.dzone{padding:20px 22px;display:flex;flex-wrap:wrap;gap:10px;}
+.dbtn{display:flex;align-items:center;gap:8px;padding:10px 18px;border-radius:9px;border:1px solid rgba(240,96,128,.28);background:rgba(240,96,128,.07);color:var(--rose);font-size:13px;font-weight:500;cursor:pointer;transition:all .2s;font-family:'DM Sans',sans-serif;}
+.dbtn:hover{background:rgba(240,96,128,.15);border-color:rgba(240,96,128,.45);}
+
+/* ─── SEARCH ─── */
+.sbar{display:flex;align-items:center;gap:9px;background:var(--surf2);border:1px solid var(--border);border-radius:9px;padding:8px 14px;width:210px;}
+.sbar input{background:none;border:none;outline:none;font-family:'DM Sans',sans-serif;font-size:13px;color:var(--text);width:100%;}
+.sbar input::placeholder{color:var(--muted);}
+.sbar i{color:var(--muted);font-size:12px;}
+
+/* ─── EMPTY ─── */
+.empty{text-align:center;padding:42px 20px;color:var(--muted);font-size:13px;}
+.empty i{font-size:30px;display:block;margin-bottom:12px;opacity:.35;}
+
+/* ─── ACCESS DENIED ─── */
+#ac-denied{display:flex;align-items:center;justify-content:center;min-height:100vh;flex-direction:column;gap:14px;text-align:center;}
+#ac-denied i{font-size:60px;color:var(--rose);}
+#ac-denied h2{font-family:'Syne',sans-serif;font-size:26px;}
+#ac-denied p{color:var(--muted);}
+#ac-denied a{margin-top:6px;background:var(--teal);color:#fff;padding:12px 28px;border-radius:10px;text-decoration:none;font-weight:600;font-family:'Syne',sans-serif;}
+
+/* ─── TOAST ─── */
+#toast{position:fixed;bottom:26px;right:26px;background:var(--surf);border:1px solid var(--border);color:var(--text);padding:13px 20px;border-radius:12px;font-size:13.5px;display:flex;align-items:center;gap:10px;box-shadow:0 10px 40px rgba(0,0,0,.45);transform:translateY(90px);opacity:0;transition:all .3s cubic-bezier(.16,1,.3,1);z-index:9999;}
+#toast.show{transform:translateY(0);opacity:1;}
+#toast i{color:var(--teal-lt);}
+
+/* ─── SCROLLBAR ─── */
+::-webkit-scrollbar{width:5px;}::-webkit-scrollbar-track{background:var(--bg);}::-webkit-scrollbar-thumb{background:#242730;border-radius:3px;}
+
+/* ─── ANIM ─── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+.scard:nth-child(1){animation-delay:.04s}.scard:nth-child(2){animation-delay:.09s}.scard:nth-child(3){animation-delay:.14s}.scard:nth-child(4){animation-delay:.19s}
+
+@media(max-width:1100px){.stats-row{grid-template-columns:1fr 1fr}.grid21,.grid11{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<!-- ACCESS DENIED -->
+<div id="ac-denied" style="display:none;">
+  <i class="fas fa-lock"></i>
+  <h2>Access Denied</h2>
+  <p>You need to be logged in as admin to view this page.</p>
+  <a href="login.html">Go to Login</a>
+</div>
+
+<!-- ADMIN SHELL -->
+<div id="admin-shell" style="display:none;">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sb-brand">
+      <div class="wordmark">Dressify</div>
+      <div class="sub">Admin Command Center</div>
+    </div>
+    <nav class="sb-nav">
+      <div class="nav-grp-label">Overview</div>
+      <a class="nav-item active" onclick="gotoSection('dashboard',this)"><i class="fas fa-th-large"></i>Dashboard</a>
+      <a class="nav-item" onclick="gotoSection('users',this)"><i class="fas fa-users"></i>Users</a>
+      <a class="nav-item" onclick="gotoSection('products',this)"><i class="fas fa-box-open"></i>Products</a>
+      <a class="nav-item" onclick="gotoSection('orders',this)"><i class="fas fa-receipt"></i>Orders</a>
+      <div class="nav-grp-label">Store</div>
+      <a class="nav-item" href="index.html" target="_blank"><i class="fas fa-store"></i>View Store</a>
+      <a class="nav-item" href="shop.html" target="_blank"><i class="fas fa-tshirt"></i>Shop Page</a>
+      <a class="nav-item" href="ai-outfit.html" target="_blank"><i class="fas fa-magic"></i>AI Outfit</a>
+      <div class="nav-grp-label">System</div>
+      <a class="nav-item" onclick="gotoSection('danger',this)"><i class="fas fa-exclamation-triangle"></i>Danger Zone</a>
+    </nav>
+    <div class="sb-footer">
+      <div class="profile-row">
+        <div class="profile-av">C</div>
+        <div class="profile-info">
+          <div class="pname">Chirag S.</div>
+          <div class="prole">Super Admin</div>
+        </div>
+        <button class="logout-btn" onclick="doLogout()" title="Logout"><i class="fas fa-sign-out-alt"></i></button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main">
+
+    <!-- ══ DASHBOARD ══ -->
+    <section id="sec-dashboard">
+      <div class="topbar">
+        <div>
+          <div class="page-title">Welcome back, <span>Chirag</span> 👋</div>
+          <div class="page-sub">Here's everything happening in your store right now</div>
+        </div>
+        <div class="clock">
+          <div class="ct" id="live-time">--:--</div>
+          <div class="cd" id="live-date">Loading...</div>
+        </div>
+      </div>
+
+      <div class="stats-row">
+        <div class="scard c-teal">
+          <div class="ic"><i class="fas fa-users"></i></div>
+          <div class="slabel">Total Users</div>
+          <div class="sval" id="s-users">0</div>
+          <div class="strend">Registered accounts</div>
+        </div>
+        <div class="scard c-gold">
+          <div class="ic"><i class="fas fa-rupee-sign"></i></div>
+          <div class="slabel">Revenue</div>
+          <div class="sval" id="s-rev">₹0</div>
+          <div class="strend">From all orders</div>
+        </div>
+        <div class="scard c-rose">
+          <div class="ic"><i class="fas fa-receipt"></i></div>
+          <div class="slabel">Orders</div>
+          <div class="sval" id="s-orders">0</div>
+          <div class="strend">Total placed</div>
+        </div>
+        <div class="scard c-violet">
+          <div class="ic"><i class="fas fa-box-open"></i></div>
+          <div class="slabel">Products</div>
+          <div class="sval" id="s-products">0</div>
+          <div class="strend">In catalog</div>
+        </div>
+      </div>
+
+      <div class="grid21">
+        <div class="panel">
+          <div class="ph">
+            <div class="pt"><i class="fas fa-chart-bar"></i>Category Value Distribution</div>
+            <span class="pbadge" id="cat-badge">₹0 total</span>
+          </div>
+          <div class="barchart" id="barchart">
+            <div class="empty"><i class="fas fa-chart-bar"></i>Loading...</div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="ph"><div class="pt"><i class="fas fa-chart-pie"></i>Catalog Mix</div></div>
+          <div class="donut-wrap" id="donut-wrap">
+            <div class="empty" style="width:100%"><i class="fas fa-spinner fa-spin"></i>Loading...</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="ph">
+          <div class="pt"><i class="fas fa-bolt"></i>Recent Activity</div>
+          <span class="pbadge" id="act-badge">0 events</span>
+        </div>
+        <div id="act-feed"><div class="empty"><i class="fas fa-stream"></i>No activity logged yet</div></div>
+      </div>
+    </section>
+
+    <!-- ══ USERS ══ -->
+    <section id="sec-users" style="display:none;">
+      <div class="topbar">
+        <div><div class="page-title">Registered <span>Users</span></div><div class="page-sub">All customer accounts on your platform</div></div>
+        <div class="sbar"><i class="fas fa-search"></i><input type="text" id="user-q" placeholder="Search by name or email…" oninput="filterUsers()"></div>
+      </div>
+      <div class="panel">
+        <table class="dtable"><thead><tr><th>#</th><th>Customer</th><th>Email</th><th>Role</th><th>Status</th><th>Joined</th></tr></thead>
+        <tbody id="users-body"></tbody></table>
+      </div>
+    </section>
+
+    <!-- ══ PRODUCTS ══ -->
+    <section id="sec-products" style="display:none;">
+      <div class="topbar">
+        <div><div class="page-title">Product <span>Catalog</span></div><div class="page-sub">All items available in your store</div></div>
+        <div class="sbar"><i class="fas fa-search"></i><input type="text" id="prod-q" placeholder="Search products…" oninput="filterProducts()"></div>
+      </div>
+
+      <!-- product stats -->
+      <div class="stats-row" style="grid-template-columns:repeat(3,1fr);margin-bottom:20px;" id="prod-stats-row">
+        <div class="scard c-teal"><div class="ic"><i class="fas fa-list"></i></div><div class="slabel">Total Products</div><div class="sval" id="ps-total">0</div></div>
+        <div class="scard c-gold"><div class="ic"><i class="fas fa-tags"></i></div><div class="slabel">Categories</div><div class="sval" id="ps-cats">0</div></div>
+        <div class="scard c-violet"><div class="ic"><i class="fas fa-star"></i></div><div class="slabel">Avg Rating</div><div class="sval" id="ps-rating">0</div></div>
+      </div>
+
+      <div class="panel">
+        <table class="dtable"><thead><tr><th>ID</th><th>Product</th><th>Category</th><th>Brand</th><th>Price</th><th>Reviews</th><th>Badge</th></tr></thead>
+        <tbody id="products-body"></tbody></table>
+      </div>
+    </section>
+
+    <!-- ══ ORDERS ══ -->
+    <section id="sec-orders" style="display:none;">
+      <div class="topbar">
+        <div><div class="page-title">Order <span>History</span></div><div class="page-sub">All customer purchase records</div></div>
+      </div>
+      <div class="stats-row" style="grid-template-columns:repeat(3,1fr);margin-bottom:20px;">
+        <div class="scard c-gold"><div class="ic"><i class="fas fa-rupee-sign"></i></div><div class="slabel">Total Revenue</div><div class="sval" id="o-rev">₹0</div></div>
+        <div class="scard c-teal"><div class="ic"><i class="fas fa-receipt"></i></div><div class="slabel">Total Orders</div><div class="sval" id="o-cnt">0</div></div>
+        <div class="scard c-violet"><div class="ic"><i class="fas fa-calculator"></i></div><div class="slabel">Avg Order Value</div><div class="sval" id="o-avg">₹0</div></div>
+      </div>
+      <div class="panel">
+        <table class="dtable"><thead><tr><th>Order ID</th><th>Customer</th><th>Items</th><th>Total</th><th>Date</th><th>Status</th></tr></thead>
+        <tbody id="orders-body"></tbody></table>
+      </div>
+    </section>
+
+    <!-- ══ DANGER ══ -->
+    <section id="sec-danger" style="display:none;">
+      <div class="topbar">
+        <div><div class="page-title">Danger <span>Zone</span></div><div class="page-sub">Irreversible operations — use with caution</div></div>
+      </div>
+      <div class="panel" style="margin-bottom:20px;">
+        <div class="ph"><div class="pt"><i class="fas fa-exclamation-triangle"></i>Destructive Actions</div></div>
+        <div class="dzone">
+          <button class="dbtn" onclick="clearUsers()"><i class="fas fa-user-slash"></i>Clear All Users</button>
+          <button class="dbtn" onclick="clearOrders()"><i class="fas fa-trash"></i>Clear All Orders</button>
+          <button class="dbtn" onclick="clearCarts()"><i class="fas fa-shopping-cart"></i>Clear All Carts</button>
+          <button class="dbtn" onclick="nukeAll()"><i class="fas fa-bomb"></i>Nuke All Data</button>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="ph"><div class="pt"><i class="fas fa-database"></i>LocalStorage Inspector</div></div>
+        <div style="padding:0;">
+          <table class="dtable"><thead><tr><th>Key</th><th>Size</th><th>Preview</th></tr></thead>
+          <tbody id="ls-body"></tbody></table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- TOAST -->
+<div id="toast"><i class="fas fa-check-circle"></i><span id="toast-msg">Done</span></div>
+
+<script src="products.js"></script>
+<script src="script.js"></script>
+<script>
+/* ── Guard ── */
+document.addEventListener("DOMContentLoaded", function() {
+  var u = getCurrentUser();
+  if (!u || u.role !== "admin") {
+    document.getElementById("ac-denied").style.display = "flex";
+    return;
+  }
+  document.getElementById("admin-shell").style.display = "block";
+  clock(); setInterval(clock, 1000);
+  initDash();
+});
+
+/* ── Clock ── */
+function clock() {
+  var n = new Date();
+  document.getElementById("live-time").textContent = n.toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"});
+  document.getElementById("live-date").textContent = n.toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+}
+
+/* ── Nav ── */
+var SECS = ["dashboard","users","products","orders","danger"];
+function gotoSection(id, el) {
+  SECS.forEach(function(s){ document.getElementById("sec-"+s).style.display = s===id?"block":"none"; });
+  document.querySelectorAll(".nav-item").forEach(function(n){ n.classList.remove("active"); });
+  if (el) el.classList.add("active");
+  if (id==="users")    renderUsers();
+  if (id==="products") renderProducts();
+  if (id==="orders")   renderOrders();
+  if (id==="danger")   renderLS();
+}
+
+/* ── Helpers ── */
+function getU()  { try{return JSON.parse(localStorage.getItem("dressify_users")||"[]");}catch(e){return[];} }
+function getO()  { try{return JSON.parse(localStorage.getItem("dressify_orders")||"[]");}catch(e){return[];} }
+function getP()  { return typeof DRESSIFY_PRODUCTS!=="undefined" ? DRESSIFY_PRODUCTS : []; }
+function esc(s)  { return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function fmt(n)  { return "₹"+Number(n||0).toLocaleString("en-IN"); }
+function toast(m){ var t=document.getElementById("toast"); document.getElementById("toast-msg").textContent=m; t.classList.add("show"); setTimeout(function(){t.classList.remove("show");},2800); }
+
+/* ── Dashboard ── */
+function initDash() {
+  var u=getU(), o=getO(), p=getP();
+  var rev = o.reduce(function(s,x){return s+(x.total||0);},0);
+  document.getElementById("s-users").textContent    = u.length;
+  document.getElementById("s-rev").textContent      = fmt(rev);
+  document.getElementById("s-orders").textContent   = o.length;
+  document.getElementById("s-products").textContent = p.length;
+  renderBar(p); renderDonut(p); renderActivity(u,o);
+}
+
+/* ── Bar chart ── */
+var COLORS = ["var(--teal-lt)","var(--gold)","var(--rose)","var(--violet)","#4ade80","#60c0f0"];
+function renderBar(products) {
+  var cats={};
+  products.forEach(function(p){ var c=p.category||"other"; cats[c]=(cats[c]||0)+(p.price||0); });
+  var sorted=Object.entries(cats).sort(function(a,b){return b[1]-a[1];}).slice(0,7);
+  var max=sorted[0]?sorted[0][1]:1;
+  var total=sorted.reduce(function(s,c){return s+c[1];},0);
+  document.getElementById("cat-badge").textContent = fmt(total)+" catalog value";
+  var html=sorted.map(function(c,i){
+    var pct=Math.round(c[1]/max*100);
+    return '<div class="brow">'
+      +'<div class="blabel" title="'+esc(c[0])+'">'+esc(c[0])+'</div>'
+      +'<div class="btrack"><div class="bfill" data-w="'+pct+'%" style="background:'+COLORS[i]+'"></div></div>'
+      +'<div class="bamt" style="color:'+COLORS[i]+'">'+fmt(c[1])+'</div>'
+    +'</div>';
+  }).join("");
+  document.getElementById("barchart").innerHTML=html||'<div class="empty">No data</div>';
+  setTimeout(function(){ document.querySelectorAll(".bfill").forEach(function(el){el.style.width=el.dataset.w;}); },120);
+}
+
+/* ── Donut ── */
+function renderDonut(products) {
+  var cats={};
+  products.forEach(function(p){ var c=p.category||"other"; cats[c]=(cats[c]||0)+1; });
+  var entries=Object.entries(cats).sort(function(a,b){return b[1]-a[1];}).slice(0,5);
+  var total=entries.reduce(function(s,c){return s+c[1];},0);
+  var r=50,cx=62,cy=62,circ=2*Math.PI*r,offset=0,paths="";
+  entries.forEach(function(e,i){
+    var dash=e[1]/total*circ;
+    paths+='<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="none" stroke="'+COLORS[i]+'" stroke-width="18" stroke-dasharray="'+dash+' '+(circ-dash)+'" stroke-dashoffset="-'+offset+'" transform="rotate(-90 '+cx+' '+cy+')" opacity="0.88"/>';
+    offset+=dash;
+  });
+  var svg='<svg width="124" height="124" viewBox="0 0 124 124" style="flex-shrink:0">'
+    +'<circle cx="62" cy="62" r="50" fill="none" stroke="rgba(255,255,255,0.04)" stroke-width="18"/>'+paths
+    +'<text x="62" y="58" text-anchor="middle" fill="#eef0f4" font-family="Syne,sans-serif" font-size="20" font-weight="800">'+total+'</text>'
+    +'<text x="62" y="74" text-anchor="middle" fill="#6b7280" font-size="10" font-family="DM Sans,sans-serif">items</text>'
+    +'</svg>';
+  var leg=entries.map(function(e,i){
+    return '<div class="dleg-item"><div class="dleg-dot" style="background:'+COLORS[i]+'"></div>'
+      +'<span style="text-transform:capitalize;color:var(--muted)">'+esc(e[0])+'</span>'
+      +'<span class="dleg-val">'+e[1]+'</span></div>';
+  }).join("");
+  document.getElementById("donut-wrap").innerHTML=svg+'<div class="dlegend">'+leg+'</div>';
+}
+
+/* ── Activity ── */
+function renderActivity(users, orders) {
+  var evs=[];
+  users.forEach(function(u){ evs.push({ico:"user-plus",col:"tl",main:"<strong>"+esc(u.name)+"</strong> created an account",sub:esc(u.email),time:"—"}); });
+  orders.slice().reverse().slice(0,6).forEach(function(o){
+    evs.push({ico:"shopping-bag",col:"gl",main:"New order <strong>#"+esc(String(o.id||"").slice(-6).toUpperCase())+"</strong>",sub:fmt(o.total)+" · "+(o.items||[]).length+" item(s)",time:o.date?new Date(o.date).toLocaleDateString("en-IN"):"—"});
+  });
+  document.getElementById("act-badge").textContent=evs.length+" events";
+  if(!evs.length) return;
+  document.getElementById("act-feed").innerHTML=evs.slice(0,8).map(function(e){
+    return '<div class="aitem"><div class="aico '+e.col+'"><i class="fas fa-'+e.ico+'"></i></div>'
+      +'<div class="atxt"><div class="amain">'+e.main+'</div><div class="asub">'+e.sub+'</div></div>'
+      +'<div class="atime">'+e.time+'</div></div>';
+  }).join("");
+}
+
+/* ── Users ── */
+var AU=[];
+function renderUsers(){ AU=getU(); paintUsers(AU); }
+function filterUsers(){ var q=document.getElementById("user-q").value.toLowerCase(); paintUsers(AU.filter(function(u){return (u.name+u.email).toLowerCase().includes(q);})); }
+function paintUsers(list){
+  var b=document.getElementById("users-body");
+  if(!list.length){b.innerHTML='<tr><td colspan="6"><div class="empty"><i class="fas fa-users"></i>No users found</div></td></tr>';return;}
+  b.innerHTML=list.map(function(u,i){
+    var ini=(u.name||"?").split(" ").map(function(w){return w[0];}).join("").slice(0,2).toUpperCase();
+    return '<tr><td style="color:var(--muted)">'+(i+1)+'</td>'
+      +'<td><span class="av">'+esc(ini)+'</span>'+esc(u.name)+'</td>'
+      +'<td style="color:var(--muted)">'+esc(u.email)+'</td>'
+      +'<td><span class="pill p-teal">User</span></td>'
+      +'<td><span class="pill p-grey">Active</span></td>'
+      +'<td style="color:var(--muted)">—</td></tr>';
+  }).join("");
+}
+
+/* ── Products ── */
+var AP=[];
+function renderProducts(){
+  AP=getP();
+  var cats=new Set(AP.map(function(p){return p.category;}));
+  var avgR=AP.length?Math.round(AP.reduce(function(s,p){return s+(p.rating||0);},0)/AP.length*10)/10:0;
+  document.getElementById("ps-total").textContent=AP.length;
+  document.getElementById("ps-cats").textContent=cats.size;
+  document.getElementById("ps-rating").textContent=avgR+"★";
+  paintProducts(AP);
+}
+function filterProducts(){ var q=document.getElementById("prod-q").value.toLowerCase(); paintProducts(AP.filter(function(p){return (p.name+p.category+p.brand).toLowerCase().includes(q);})); }
+function paintProducts(list){
+  var b=document.getElementById("products-body");
+  if(!list.length){b.innerHTML='<tr><td colspan="7"><div class="empty">No products found</div></td></tr>';return;}
+  b.innerHTML=list.map(function(p){
+    var badge=p.badge?'<span class="pill '+(p.badge==="new"?"p-teal":p.badge==="bestseller"?"p-gold":"p-grey")+'">'+esc(p.badge)+'</span>':'—';
+    var stars="★".repeat(Math.round(p.rating||0))+"☆".repeat(5-Math.round(p.rating||0));
+    var nm=esc((p.name||"").slice(0,40))+(p.name&&p.name.length>40?"…":"");
+    return '<tr>'
+      +'<td style="color:var(--muted);font-size:12px">'+p.id+'</td>'
+      +'<td><div style="display:flex;align-items:center;gap:10px"><img src="'+esc(p.img||"")+'" style="width:36px;height:36px;object-fit:cover;border-radius:7px;background:#222;flex-shrink:0" onerror="this.style.display=\'none\'">'+nm+'</div></td>'
+      +'<td><span class="pill p-grey" style="text-transform:capitalize">'+esc(p.category||"—")+'</span></td>'
+      +'<td style="color:var(--muted)">'+esc(p.brand||"—")+'</td>'
+      +'<td style="color:var(--teal-lt);font-weight:600">'+fmt(p.price)+'</td>'
+      +'<td style="color:var(--gold);letter-spacing:-1px;font-size:13px">'+stars+' <span style="color:var(--muted);letter-spacing:0;font-size:11px">('+p.reviews+')</span></td>'
+      +'<td>'+badge+'</td>'
+    +'</tr>';
+  }).join("");
+}
+
+/* ── Orders ── */
+function renderOrders(){
+  var list=getO().slice().reverse();
+  var rev=list.reduce(function(s,o){return s+(o.total||0);},0);
+  var avg=list.length?Math.round(rev/list.length):0;
+  document.getElementById("o-rev").textContent=fmt(rev);
+  document.getElementById("o-cnt").textContent=list.length;
+  document.getElementById("o-avg").textContent=fmt(avg);
+  var b=document.getElementById("orders-body");
+  if(!list.length){b.innerHTML='<tr><td colspan="6"><div class="empty"><i class="fas fa-receipt"></i>No orders yet</div></td></tr>';return;}
+  b.innerHTML=list.map(function(o){
+    var date=o.date?new Date(o.date).toLocaleDateString("en-IN"):"—";
+    var id=String(o.id||"ORD"+Math.random()).slice(-8).toUpperCase();
+    return '<tr>'
+      +'<td><code style="color:var(--teal-lt);font-size:12px">#'+esc(id)+'</code></td>'
+      +'<td>'+esc(o.customerName||o.email||"Guest")+'</td>'
+      +'<td style="color:var(--muted)">'+(o.items||[]).length+' items</td>'
+      +'<td style="color:var(--gold);font-weight:600">'+fmt(o.total)+'</td>'
+      +'<td style="color:var(--muted)">'+date+'</td>'
+      +'<td><span class="pill p-teal">Completed</span></td>'
+    +'</tr>';
+  }).join("");
+}
+
+/* ── LS Inspector ── */
+function renderLS(){
+  var keys=Object.keys(localStorage).filter(function(k){return k.startsWith("dressify");});
+  var b=document.getElementById("ls-body");
+  if(!keys.length){b.innerHTML='<tr><td colspan="3"><div class="empty">No Dressify data in storage</div></td></tr>';return;}
+  b.innerHTML=keys.map(function(k){
+    var v=localStorage.getItem(k)||"";
+    var sz=(new Blob([v]).size/1024).toFixed(1)+" KB";
+    return '<tr><td><code style="color:var(--teal-lt);font-size:12px">'+esc(k)+'</code></td><td style="color:var(--muted)">'+sz+'</td><td style="color:var(--muted);font-size:12px">'+esc(v.slice(0,70))+(v.length>70?"…":"")+'</td></tr>';
+  }).join("");
+}
+
+/* ── Danger ── */
+function clearUsers(){if(!confirm("Delete ALL users?"))return;localStorage.removeItem("dressify_users");toast("All users cleared ✓");initDash();}
+function clearOrders(){if(!confirm("Delete ALL orders?"))return;localStorage.removeItem("dressify_orders");toast("All orders cleared ✓");initDash();}
+function clearCarts(){if(!confirm("Clear all cart data?"))return;Object.keys(localStorage).filter(function(k){return k.includes("cart");}).forEach(function(k){localStorage.removeItem(k);});toast("Carts cleared ✓");}
+function nukeAll(){if(!confirm("⚠ NUKE ALL Dressify data? Cannot be undone."))return;Object.keys(localStorage).filter(function(k){return k.startsWith("dressify");}).forEach(function(k){localStorage.removeItem(k);});toast("All data nuked 💥");setTimeout(function(){window.location.href="login.html";},1600);}
+function doLogout(){ logoutUser(); }
+</script>
+</body>
+</html>

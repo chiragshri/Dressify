@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product — Dressify</title>
+    <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.15.4/css/all.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ===== HEADER ===== -->
+<section id="header">
+    <a href="index.html"><img src="img/logo.png.png" class="logo" alt="Dressify Logo"></a>
+    <nav>
+        <ul id="navbar">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="shop.html" class="active">Shop</a></li>
+            <li><a href="contact.html">Contact</a></li>
+            <li><a href="ai-outfit.html" class="ai-nav-btn"><i class="fas fa-magic"></i> AI Outfit</a></li>
+            <li id="nav-login-item"><a href="login.html">Login</a></li>
+            <li id="nav-signup-item"><a href="signup.html">Sign Up</a></li>
+            <li id="nav-user-item" style="display:none;"><a href="#" id="nav-username" class="nav-user-name"></a></li>
+            <li id="nav-logout-item" style="display:none;"><a href="#" onclick="logoutUser(); return false;">Logout</a></li>
+            <li style="position:relative;">
+                <a href="cart.html"><i class="fas fa-shopping-bag"></i></a>
+                <span id="cart-badge" class="cart-count-badge" style="display:none;">0</span>
+            </li>
+        </ul>
+    </nav>
+    <div id="mobile-nav-icon"><i class="fas fa-bars" onclick="myMenuFunction()"></i></div>
+</section>
+
+<!-- ===== BREADCRUMB ===== -->
+<div style="padding:14px 80px;background:#f9f9f9;border-bottom:1px solid #eee;font-size:13px;color:#888;">
+    <a href="index.html" style="color:#088178;text-decoration:none;">Home</a>
+    <span style="margin:0 8px;">/</span>
+    <a href="shop.html" style="color:#088178;text-decoration:none;">Shop</a>
+    <span style="margin:0 8px;">/</span>
+    <span id="breadcrumb-title">Product</span>
+</div>
+
+<!-- ===== PRODUCT DETAIL ===== -->
+<section id="prodetails" class="section-p1">
+    <div class="single-pro-image">
+        <img src="" width="100%" id="MainImg" alt="Product Image">
+        <div class="small-img-group" id="small-imgs"></div>
+    </div>
+
+    <div class="single-pro-details">
+        <h6 id="pro-category">Category</h6>
+        <h4 id="pro-name">Loading...</h4>
+
+        <div class="pro-rating">
+            <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+            <i class="fas fa-star"></i><i class="fas fa-star"></i>
+            <span id="pro-reviews">(128 reviews)</span>
+        </div>
+
+        <div class="product-badges" id="pro-badges"></div>
+
+        <h2 id="pro-price">₹0</h2>
+
+        <p style="font-size:13px;color:#888;margin-bottom:15px;" id="pro-stock">
+            <i class="fas fa-check-circle" style="color:#088178;"></i> In Stock — Free shipping on orders above ₹999
+        </p>
+
+        <label style="font-size:13px;font-weight:600;margin-bottom:6px;display:block;">Select Size</label>
+        <select id="size-select" style="margin-bottom:15px;">
+            <option value="">Choose a size</option>
+        </select>
+
+        <div class="qty-row">
+            <label style="font-size:13px;font-weight:600;">Quantity</label>
+            <button class="qty-btn" onclick="changeQty(-1)">−</button>
+            <span class="qty-display" id="qty-display">1</span>
+            <button class="qty-btn" onclick="changeQty(1)">+</button>
+        </div>
+
+        <div style="display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;">
+            <button class="add-to-cart-btn" onclick="handleAddToCart()">
+                <i class="fas fa-shopping-cart"></i> Add To Cart
+            </button>
+            <button class="wishlist-btn" title="Add to Wishlist">
+                <i class="fas fa-heart"></i>
+            </button>
+        </div>
+
+        <div style="display:flex;gap:20px;flex-wrap:wrap;margin-bottom:20px;">
+            <span style="font-size:13px;color:#088178;"><i class="fas fa-truck"></i> Free Delivery</span>
+            <span style="font-size:13px;color:#088178;"><i class="fas fa-undo"></i> 30-Day Returns</span>
+            <span style="font-size:13px;color:#088178;"><i class="fas fa-shield-alt"></i> Authentic Product</span>
+        </div>
+
+        <h4 class="detail-title">Product Description</h4>
+        <p class="pro-desc" id="pro-desc">Loading product description...</p>
+    </div>
+</section>
+
+<!-- ===== RELATED PRODUCTS ===== -->
+<section id="product1" class="section-p1">
+    <h2>You May Also Like</h2>
+    <p>More from our collection</p>
+    <div class="pro-container" id="related-products"></div>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer class="section-p1">
+    <div class="col">
+        <img class="logo" src="img/logo.png.png" alt="Logo">
+        <h4>Contact</h4>
+        <p><strong>Address:</strong> Minal Residency, Bhopal</p>
+        <p><strong>Phone:</strong> +91 9301460255</p>
+        <div class="follow">
+            <h4>Follow us</h4>
+            <div class="icon">
+                <i class="fab fa-facebook-f"></i>
+                <i class="fab fa-twitter"></i>
+                <i class="fab fa-instagram"></i>
+                <i class="fab fa-pinterest-p"></i>
+                <i class="fab fa-youtube"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <h4>About</h4>
+        <a href="about.html">About us</a>
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="terms.html">Terms &amp; Conditions</a>
+        <a href="delivery.html">Delivery Information</a>
+    </div>
+    <div class="col">
+        <h4>My Account</h4>
+        <a href="login.html">Sign In</a>
+        <a href="signup.html">Sign Up</a>
+        <a href="cart.html">View Cart</a>
+        <a href="track-order.html">Track My Order</a>
+    </div>
+    <div class="col install">
+        <h4>Install App</h4>
+        <p>From App Store or Google Play</p>
+        <div class="row">
+            <img src="img/pay/app.jpg" alt="App Store">
+            <img src="img/pay/play.jpg" alt="Google Play">
+        </div>
+        <p>Secured Payment Gateways</p>
+        <img src="img/pay/pay.png" alt="Payment Methods">
+    </div>
+    <div class="copyright">
+        <p>&#169; 2025 Dressify — An E-Commerce Clothing Website</p>
+    </div>
+</footer>
+
+<div id="toast"></div>
+
+<script src="products.js"></script>
+<script src="script.js"></script>
+<script>
+var currentQty = 1;
+var currentProduct = null;
+
+function changeQty(delta) {
+    currentQty = Math.max(1, currentQty + delta);
+    document.getElementById("qty-display").textContent = currentQty;
+}
+
+function handleAddToCart() {
+    if (!currentProduct) return;
+    var size = document.getElementById("size-select").value;
+    if (!size) { showToast("Please select a size first!", "exclamation-circle"); return; }
+    addToCart(currentProduct.id, size, currentQty);
+}
+
+function setMainImg(src) {
+    document.getElementById("MainImg").src = src;
+    document.querySelectorAll(".small-img-col img").forEach(function(img){
+        img.classList.toggle("active", img.src.endsWith(src) || img.getAttribute("src") === src);
+    });
+}
+
+document.addEventListener("DOMContentLoaded", function(){
+    var params = new URLSearchParams(window.location.search);
+    var id = parseInt(params.get("id"));
+
+    if (!id) { window.location.href = "shop.html"; return; }
+
+    var product = getProductById(id);
+    if (!product) { window.location.href = "shop.html"; return; }
+
+    currentProduct = product;
+
+    // Update page title
+    document.title = product.name + " — Dressify";
+    document.getElementById("breadcrumb-title").textContent = product.name;
+
+    // Fill details
+    document.getElementById("pro-category").textContent = product.brand + " — " + product.category.charAt(0).toUpperCase() + product.category.slice(1);
+    document.getElementById("pro-name").textContent = product.name;
+    var priceEl = document.getElementById("pro-price");
+    if (product.originalPrice) {
+        var pct = Math.round((1 - product.price / product.originalPrice) * 100);
+        priceEl.innerHTML = "₹" + product.price.toLocaleString("en-IN") + " <span style=\"text-decoration:line-through;color:#aaa;font-size:0.7em;font-weight:400;\">₹" + product.originalPrice.toLocaleString("en-IN") + "</span> <span style=\"color:#e44;font-size:0.65em;font-weight:700;\">" + pct + "% OFF</span>";
+    } else {
+        priceEl.textContent = "₹" + product.price.toLocaleString("en-IN");
+    }
+    document.getElementById("pro-reviews").textContent = "(" + product.reviews + " reviews)";
+    document.getElementById("pro-desc").textContent = product.description;
+
+    // Main image
+    document.getElementById("MainImg").src = product.imgs[0];
+
+    // Thumbnail images
+    var smallGroup = document.getElementById("small-imgs");
+    product.imgs.forEach(function(imgSrc, idx){
+        var col = document.createElement("div");
+        col.className = "small-img-col";
+        col.innerHTML = '<img src="' + imgSrc + '" class="small-img' + (idx===0?' active':'') + '" onclick="setMainImg(\'' + imgSrc + '\')">';
+        smallGroup.appendChild(col);
+    });
+
+    // Sizes
+    var sizeSelect = document.getElementById("size-select");
+    product.sizes.forEach(function(s){
+        var opt = document.createElement("option");
+        opt.value = s;
+        opt.textContent = s;
+        sizeSelect.appendChild(opt);
+    });
+
+    // Badge
+    if (product.badge) {
+        var badgeEl = document.getElementById("pro-badges");
+        var colors = { bestseller:"#088178", new:"#0aada1", sale:"#ef3636", premium:"#c9a227", trending:"#7b2d8b" };
+        var color = colors[product.badge] || "#088178";
+        badgeEl.innerHTML = '<span class="badge" style="background:' + color + ';color:#fff;font-size:11px;">' + product.badge.toUpperCase() + '</span>';
+    }
+
+    // Related products (same category, different id)
+    var related = DRESSIFY_PRODUCTS.filter(function(p){ return p.category === product.category && p.id !== product.id; }).slice(0,4);
+    var relContainer = document.getElementById("related-products");
+    related.forEach(function(p){
+        relContainer.innerHTML += `
+        <div class="pro" onclick="window.location.href='sproduct.html?id=${p.id}'">
+            <img src="${p.img}" alt="${p.name}">
+            <div class="des">
+                <span>${p.brand}</span>
+                <h5>${p.name}</h5>
+                <div class="star">${'<i class="fas fa-star"></i>'.repeat(5)}</div>
+                <h4>₹${p.price.toLocaleString('en-IN')}</h4>
+            </div>
+            <a href="#" onclick="event.stopPropagation(); addToCart(${p.id},'M',1); return false;">
+                <i class="fas fa-shopping-cart"></i>
+            </a>
+        </div>`;
+    });
+});
+</script>
+</body>
+</html>

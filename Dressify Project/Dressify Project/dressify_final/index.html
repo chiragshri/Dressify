@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dressify - An E-Commerce Clothing Website</title>
+    <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.15.4/css/all.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ===== HEADER ===== -->
+<section id="header">
+    <a href="index.html"><img src="img/logo.png.png" class="logo" alt="Dressify Logo"></a>
+    <nav>
+        <ul id="navbar">
+            <li><a href="index.html" class="active">Home</a></li>
+            <li><a href="shop.html">Shop</a></li>
+            <li><a href="contact.html">Contact</a></li>
+            <li><a href="ai-outfit.html" class="ai-nav-btn"><i class="fas fa-magic"></i> AI Outfit</a></li>
+            <li id="nav-login-item"><a href="login.html">Login</a></li>
+            <li id="nav-signup-item"><a href="signup.html">Sign Up</a></li>
+            <li id="nav-user-item" style="display:none;"><a href="#" id="nav-username" class="nav-user-name"></a></li>
+            <li id="nav-logout-item" style="display:none;"><a href="#" onclick="logoutUser(); return false;">Logout</a></li>
+            <li style="position:relative;">
+                <a href="cart.html"><i class="fas fa-shopping-bag"></i></a>
+                <span id="cart-badge" class="cart-count-badge" style="display:none;">0</span>
+            </li>
+        </ul>
+    </nav>
+    <div id="mobile-nav-icon"><i class="fas fa-bars" onclick="myMenuFunction()"></i></div>
+</section>
+
+<!-- ===== HERO ===== -->
+<section id="hero">
+    <h4>Buy-in-offer</h4>
+    <h2>Best deals</h2>
+    <h1>On every product</h1>
+    <p>Save more with coupons and get up to <span style="color:#ef3636;font-weight:700;">70% off!</span></p>
+    <button onclick="window.location.href='shop.html'">Shop Now</button>
+</section>
+
+<!-- ===== FEATURES ===== -->
+<section id="feature" class="section-p1">
+    <div class="fe-box"><img src="img/features/f1.png" alt="Free Shipping"><h6>Free Shipping</h6></div>
+    <div class="fe-box"><img src="img/features/f2.png" alt="Online Order"><h6>Online Order</h6></div>
+    <div class="fe-box"><img src="img/features/f3.png" alt="Save Money"><h6>Save Money</h6></div>
+    <div class="fe-box"><img src="img/features/f4.png" alt="Promotions"><h6>Promotions</h6></div>
+    <div class="fe-box"><img src="img/features/f6.png" alt="24/7 Support"><h6>24/7 Support</h6></div>
+</section>
+
+<!-- ===== PREMIUM PRODUCTS (T-Shirts & Shirts) ===== -->
+<section id="product1" class="section-p1">
+    <h2>Premium T-Shirts &amp; Shirts</h2>
+    <p>New Summer Collection — Men's H&amp;M Polo, Overshirts &amp; Vests</p>
+    <div class="pro-container" id="premium-products"></div>
+</section>
+
+<!-- ===== BANNER ===== -->
+<section id="banner" class="section-m1">
+    <h4>Premium Services</h4>
+    <h2>Up to <span>45% Off</span> — On Select Hoodies &amp; Jackets (Limited Time)</h2>
+    <button class="normal" onclick="window.location.href='shop.html?sale=true'">Shop The Sale</button>
+</section>
+
+<!-- ===== SALE PRODUCTS — 45% OFF ===== -->
+<section id="product1" class="section-p1">
+    <h2>Up to 45% Off — Sale Picks</h2>
+    <p>Limited Time Deals on Premium Hoodies &amp; Jackets</p>
+    <div class="pro-container" id="sale-products"></div>
+</section>
+
+<!-- ===== NEW ARRIVALS — JEANS ===== -->
+<section id="product1" class="section-p1">
+    <h2>New Arrivals — Jeans Collection</h2>
+    <p>New Collection For Men &amp; Women</p>
+    <div class="pro-container" id="new-arrivals"></div>
+</section>
+
+<!-- ===== SM BANNERS ===== -->
+<section id="sm-banner" class="section-p1">
+    <div class="banner-box">
+        <h4>Best Deals</h4>
+        <span>The Best Ever Products is Now Available on Dressify</span><br>
+        <button class="white" onclick="window.location.href='shop.html'">Shop Now</button>
+    </div>
+    <div class="banner-box banner-box2">
+        <h4>New Season</h4>
+        <h2>Upcoming Hoodies &amp; Jackets</h2>
+        <span>Premium Quality — Unbeatable Prices</span>
+        <button class="white" onclick="window.location.href='shop.html?cat=hoodies'">View Products</button>
+    </div>
+</section>
+
+<!-- ===== DRESSES SECTION ===== -->
+<section id="product1" class="section-p1">
+    <h2>Women's Dresses</h2>
+    <p>Elegant Collection — From ₹1,599 to ₹1,899</p>
+    <div class="pro-container" id="dresses-products"></div>
+</section>
+
+<!-- ===== HOODIES &amp; JACKETS SECTION ===== -->
+<section id="product1" class="section-p1">
+    <h2>Hoodies &amp; Jackets</h2>
+    <p>Upcoming Collection — Premium Quality, Unbeatable Prices</p>
+    <div class="pro-container" id="hoodies-jackets-products"></div>
+</section>
+
+<!-- ===== NEWSLETTER ===== -->
+<section id="newsletter" class="section-m1">
+    <div class="newstext">
+        <h4>Sign Up For Updates</h4>
+        <p>Get timely updates about our best products with <span>exciting offers.</span></p>
+    </div>
+    <div class="form">
+        <input type="email" id="newsletter-email" placeholder="Your email address">
+        <button class="normal" onclick="subscribeNewsletter()">Sign Up</button>
+    </div>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer class="section-p1">
+    <div class="col">
+        <img class="logo" src="img/logo.png.png" alt="Logo">
+        <h4>Contact</h4>
+        <p><strong>Address:</strong> Minal Residency, Bhopal</p>
+        <p><strong>Phone:</strong> +91 9301460255</p>
+        <div class="follow">
+            <h4>Follow us</h4>
+            <div class="icon">
+                <i class="fab fa-facebook-f"></i>
+                <i class="fab fa-twitter"></i>
+                <i class="fab fa-instagram"></i>
+                <i class="fab fa-pinterest-p"></i>
+                <i class="fab fa-youtube"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <h4>About</h4>
+        <a href="about.html">About us</a>
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="terms.html">Terms &amp; Conditions</a>
+        <a href="delivery.html">Delivery Information</a>
+    </div>
+    <div class="col">
+        <h4>My Account</h4>
+        <a href="login.html">Sign In</a>
+        <a href="signup.html">Sign Up</a>
+        <a href="cart.html">View Cart</a>
+        <a href="track-order.html">Track My Order</a>
+    </div>
+    <div class="col install">
+        <h4>Install App</h4>
+        <p>From App Store or Google Play</p>
+        <div class="row">
+            <img src="img/pay/app.jpg" alt="App Store">
+            <img src="img/pay/play.jpg" alt="Google Play">
+        </div>
+        <p>Secured Payment Gateways</p>
+        <img src="img/pay/pay.png" alt="Payment Methods">
+    </div>
+    <div class="copyright">
+        <p>&#169; 2025 Dressify — An E-Commerce Clothing Website</p>
+    </div>
+</footer>
+
+<!-- ===== TOAST ===== -->
+<div id="toast"><i class="fas fa-check-circle"></i> Added to cart!</div>
+
+<script src="products.js"></script>
+<script src="script.js"></script>
+<script>
+/* --------------------------------------------------
+   renderCard — builds a product card HTML string.
+   Shows a strikethrough original price + discount
+   badge when originalPrice is set (sale items).
+-------------------------------------------------- */
+function renderCard(p) {
+    var stars = '';
+    for (var i = 0; i < 5; i++) stars += '<i class="fas fa-star"></i>';
+
+    var badgeHtml = '';
+    if (p.badge) {
+        badgeHtml = '<span class="badge badge-' + p.badge + '">' + p.badge.toUpperCase() + '</span>';
+    }
+
+    var priceHtml = '';
+    if (p.originalPrice) {
+        var discount = Math.round((1 - p.price / p.originalPrice) * 100);
+        priceHtml = '<h4>₹' + p.price.toLocaleString('en-IN') +
+                    ' <span style="text-decoration:line-through;color:#aaa;font-size:0.8em;">₹' +
+                    p.originalPrice.toLocaleString('en-IN') + '</span>' +
+                    ' <span style="color:#e44;font-size:0.75em;font-weight:700;">' + discount + '% OFF</span></h4>';
+    } else {
+        priceHtml = '<h4>₹' + p.price.toLocaleString('en-IN') + '</h4>';
+    }
+
+    return `
+    <div class="pro" onclick="window.location.href='sproduct.html?id=${p.id}'">
+        <img src="${p.img}" alt="${p.name}" onerror="this.src='img/features/f1.png'">
+        <div class="des">
+            <span>${p.brand}</span>
+            ${badgeHtml ? '<div style="margin:4px 0;">' + badgeHtml + '</div>' : ''}
+            <h5>${p.name}</h5>
+            <div class="star">${stars}</div>
+            ${priceHtml}
+        </div>
+        <a href="#" onclick="event.stopPropagation(); addToCart(${p.id},'M',1); return false;">
+            <i class="fas fa-shopping-cart"></i>
+        </a>
+    </div>`;
+}
+
+/* --- Section: Premium T-Shirts (first 6) --- */
+var premiumEl = document.getElementById("premium-products");
+DRESSIFY_PRODUCTS.filter(function(p){ return p.category === 'tshirts'; })
+    .slice(0, 6).forEach(function(p){ premiumEl.innerHTML += renderCard(p); });
+
+/* --- Section: Sale — 45% Off (all sale items) --- */
+var saleEl = document.getElementById("sale-products");
+getSaleProducts().forEach(function(p){ saleEl.innerHTML += renderCard(p); });
+
+/* --- Section: Jeans New Arrivals (first 8) --- */
+var newEl = document.getElementById("new-arrivals");
+DRESSIFY_PRODUCTS.filter(function(p){ return p.category === 'jeans'; })
+    .slice(0, 8).forEach(function(p){ newEl.innerHTML += renderCard(p); });
+
+/* --- Section: Dresses (all) --- */
+var dressesEl = document.getElementById("dresses-products");
+DRESSIFY_PRODUCTS.filter(function(p){ return p.category === 'dresses'; })
+    .forEach(function(p){ dressesEl.innerHTML += renderCard(p); });
+
+/* --- Section: Hoodies & Jackets (non-sale, first 8) --- */
+var hjEl = document.getElementById("hoodies-jackets-products");
+DRESSIFY_PRODUCTS.filter(function(p){
+    return (p.category === 'hoodies' || p.category === 'jackets') && !p.originalPrice;
+}).slice(0, 8).forEach(function(p){ hjEl.innerHTML += renderCard(p); });
+
+function subscribeNewsletter() {
+    var email = document.getElementById("newsletter-email").value.trim();
+    if (!email || !email.includes("@")) { showToast("Please enter a valid email!", "exclamation-circle"); return; }
+    showToast("You're subscribed! 🎉 Welcome to Dressify updates.", "envelope");
+    document.getElementById("newsletter-email").value = "";
+}
+</script>
+</body>
+</html>

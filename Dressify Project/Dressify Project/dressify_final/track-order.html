@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Track My Order — Dressify</title>
+    <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.15.4/css/all.css">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .track-wrapper { max-width: 780px; margin: 0 auto; padding: 60px 20px 80px; }
+
+        /* ── Search Box ── */
+        .track-search { background: #fff; border: 1px solid #e2e8f0; border-radius: 18px; padding: 36px 36px 32px; margin-bottom: 40px; box-shadow: 0 4px 20px rgba(0,0,0,.06); }
+        .track-search h3 { font-size: 20px; color: #1a1a2e; margin-bottom: 6px; }
+        .track-search p  { font-size: 14px; color: #888; margin-bottom: 24px; }
+        .track-row { display: flex; gap: 12px; flex-wrap: wrap; }
+        .track-row input { flex: 1; min-width: 200px; padding: 13px 18px; border: 1.5px solid #ddd; border-radius: 10px; font-size: 14px; outline: none; color: #333; transition: border .2s; }
+        .track-row input:focus { border-color: #088178; }
+        .track-row button { background: #088178; color: #fff; border: none; padding: 13px 28px; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer; transition: background .2s; white-space: nowrap; }
+        .track-row button:hover { background: #076b62; }
+        .track-error { margin-top: 14px; font-size: 13.5px; color: #d32f2f; display: none; }
+
+        /* ── Result card ── */
+        #track-result { display: none; }
+        .result-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 18px; padding: 32px 36px; box-shadow: 0 4px 20px rgba(0,0,0,.06); }
+        .result-header { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 16px; margin-bottom: 30px; padding-bottom: 24px; border-bottom: 1px solid #eee; }
+        .result-header h4 { font-size: 18px; color: #1a1a2e; margin: 0 0 4px; }
+        .result-header p  { font-size: 13px; color: #888; margin: 0; }
+        .status-pill { padding: 7px 18px; border-radius: 25px; font-size: 13px; font-weight: 700; }
+        .status-delivered  { background: #e8f8f6; color: #088178; }
+        .status-out        { background: #fff8e1; color: #e67e22; }
+        .status-shipped    { background: #e3f2fd; color: #1565c0; }
+        .status-processing { background: #f3e5f5; color: #6a1b9a; }
+
+        /* ── Progress tracker ── */
+        .progress-track { display: flex; align-items: flex-start; justify-content: space-between; margin: 30px 0; position: relative; }
+        .progress-track::before { content:''; position:absolute; top: 20px; left: 10%; right: 10%; height: 3px; background: #e2e8f0; z-index: 0; }
+        .progress-bar-fill { position:absolute; top: 20px; left: 10%; height: 3px; background: #088178; z-index: 1; transition: width .6s ease; }
+        .progress-step { display: flex; flex-direction: column; align-items: center; z-index: 2; flex: 1; }
+        .step-dot { width: 42px; height: 42px; border-radius: 50%; border: 3px solid #e2e8f0; background: #fff; display: flex; align-items: center; justify-content: center; font-size: 16px; transition: all .3s; }
+        .step-dot.done   { border-color: #088178; background: #088178; color: #fff; }
+        .step-dot.active { border-color: #088178; background: #fff; color: #088178; box-shadow: 0 0 0 4px rgba(8,129,120,.15); }
+        .step-label { font-size: 11px; color: #aaa; text-align: center; margin-top: 8px; max-width: 70px; line-height: 1.4; }
+        .step-label.done   { color: #088178; font-weight: 600; }
+        .step-label.active { color: #1a1a2e; font-weight: 700; }
+
+        /* ── Timeline events ── */
+        .timeline-events { margin-top: 30px; }
+        .timeline-events h5 { font-size: 15px; color: #1a1a2e; margin-bottom: 16px; }
+        .event-item { display: flex; gap: 16px; margin-bottom: 18px; align-items: flex-start; }
+        .event-dot  { min-width: 12px; height: 12px; border-radius: 50%; margin-top: 5px; }
+        .event-dot.latest { background: #088178; }
+        .event-dot.past   { background: #ccc; }
+        .event-info h6 { font-size: 14px; color: #1a1a2e; margin: 0 0 2px; }
+        .event-info p  { font-size: 12px; color: #aaa; margin: 0; }
+
+        /* ── Order items ── */
+        .order-items-section { margin-top: 24px; padding-top: 20px; border-top: 1px solid #eee; }
+        .order-items-section h5 { font-size: 15px; color: #1a1a2e; margin-bottom: 14px; }
+        .order-product { display: flex; align-items: center; gap: 14px; padding: 10px 0; border-bottom: 1px solid #f5f5f5; }
+        .order-product:last-child { border-bottom: none; }
+        .order-product img { width: 56px; height: 56px; object-fit: cover; border-radius: 8px; background: #f5f5f5; }
+        .order-product-info h6 { font-size: 13.5px; color: #1a1a2e; margin: 0 0 2px; }
+        .order-product-info p  { font-size: 12px; color: #aaa; margin: 0; }
+        .order-product-price { margin-left: auto; font-size: 14px; font-weight: 700; color: #088178; }
+
+        /* ── Help strip ── */
+        .help-strip { background: #f0faf9; border-radius: 12px; padding: 20px 24px; margin-top: 30px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+        .help-strip i { font-size: 22px; color: #088178; }
+        .help-strip p { flex: 1; font-size: 13.5px; color: #555; margin: 0; }
+        .help-strip a { background: #088178; color: #fff; padding: 9px 20px; border-radius: 8px; text-decoration: none; font-size: 13px; font-weight: 600; white-space: nowrap; }
+
+        /* ── Recent orders (when logged in) ── */
+        .recent-orders { margin-top: 50px; }
+        .recent-orders h3 { font-size: 20px; color: #1a1a2e; margin-bottom: 20px; }
+        .order-row { display: flex; align-items: center; gap: 16px; padding: 16px 20px; border: 1px solid #eee; border-radius: 12px; margin-bottom: 12px; cursor: pointer; transition: box-shadow .2s; flex-wrap: wrap; }
+        .order-row:hover { box-shadow: 0 4px 14px rgba(0,0,0,.08); }
+        .order-row-id { font-size: 14px; font-weight: 700; color: #1a1a2e; flex: 1; min-width: 120px; }
+        .order-row-date { font-size: 13px; color: #aaa; flex: 1; min-width: 100px; }
+        .order-row-total { font-size: 14px; font-weight: 700; color: #088178; }
+        .order-row-status { padding: 5px 14px; border-radius: 20px; font-size: 12px; font-weight: 700; }
+        .order-row-track { background: none; border: 1.5px solid #088178; color: #088178; padding: 7px 16px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; transition: all .2s; }
+        .order-row-track:hover { background: #088178; color: #fff; }
+        .no-orders-msg { text-align: center; padding: 40px; color: #aaa; font-size: 14px; }
+        .no-orders-msg i { font-size: 40px; color: #ddd; display: block; margin-bottom: 12px; }
+    </style>
+</head>
+<body>
+
+<!-- ===== HEADER ===== -->
+<section id="header">
+    <a href="index.html"><img src="img/logo.png.png" class="logo" alt="Dressify Logo"></a>
+    <nav>
+        <ul id="navbar">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="shop.html">Shop</a></li>
+            <li><a href="contact.html">Contact</a></li>
+            <li><a href="ai-outfit.html" class="ai-nav-btn"><i class="fas fa-magic"></i> AI Outfit</a></li>
+            <li id="nav-login-item"><a href="login.html">Login</a></li>
+            <li id="nav-signup-item"><a href="signup.html">Sign Up</a></li>
+            <li id="nav-user-item" style="display:none;"><a href="#" id="nav-username" class="nav-user-name"></a></li>
+            <li id="nav-logout-item" style="display:none;"><a href="#" onclick="logoutUser(); return false;">Logout</a></li>
+            <li style="position:relative;">
+                <a href="cart.html"><i class="fas fa-shopping-bag"></i></a>
+                <span id="cart-badge" class="cart-count-badge" style="display:none;">0</span>
+            </li>
+        </ul>
+    </nav>
+    <div id="mobile-nav-icon"><i class="fas fa-bars" onclick="myMenuFunction()"></i></div>
+</section>
+
+<!-- ===== PAGE HEADER ===== -->
+<section id="page-header">
+    <h2>Track My Order</h2>
+    <p>Real-time updates on where your Dressify package is right now</p>
+</section>
+
+<!-- ===== TRACKING CONTENT ===== -->
+<div class="track-wrapper">
+
+    <!-- Search Box -->
+    <div class="track-search">
+        <h3><i class="fas fa-search" style="color:#088178;margin-right:8px;"></i> Enter Your Order ID</h3>
+        <p>Your order ID was sent to your email after placing the order (e.g. DRF-20251234)</p>
+        <div class="track-row">
+            <input type="text" id="track-input" placeholder="e.g. DRF-20251234" maxlength="15"
+                   oninput="this.value=this.value.toUpperCase()">
+            <button onclick="trackOrder()"><i class="fas fa-search"></i> &nbsp;Track</button>
+        </div>
+        <p class="track-error" id="track-error"></p>
+        <p style="margin-top:14px;font-size:12px;color:#bbb;">
+            <i class="fas fa-lightbulb" style="color:#088178;margin-right:4px;"></i>
+            Try a demo: enter <strong>DRF-20251001</strong> or <strong>DRF-20251002</strong>
+        </p>
+    </div>
+
+    <!-- Result -->
+    <div id="track-result"></div>
+
+    <!-- Recent orders (logged-in users) -->
+    <div class="recent-orders" id="recent-orders-section"></div>
+
+</div>
+
+<!-- ===== FOOTER ===== -->
+<footer class="section-p1">
+    <div class="col">
+        <img class="logo" src="img/logo.png.png" alt="Logo">
+        <h4>Contact</h4>
+        <p><strong>Address:</strong> Minal Residency, Bhopal</p>
+        <p><strong>Phone:</strong> +91 9301460255</p>
+    </div>
+    <div class="col">
+        <h4>About</h4>
+        <a href="about.html">About us</a>
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="terms.html">Terms &amp; Conditions</a>
+        <a href="delivery.html">Delivery Information</a>
+    </div>
+    <div class="col">
+        <h4>My Account</h4>
+        <a href="login.html">Sign In</a>
+        <a href="signup.html">Sign Up</a>
+        <a href="cart.html">View Cart</a>
+        <a href="track-order.html">Track My Order</a>
+    </div>
+    <div class="col install">
+        <h4>Install App</h4>
+        <p>From App Store or Google Play</p>
+        <div class="row">
+            <img src="img/pay/app.jpg" alt="App Store">
+            <img src="img/pay/play.jpg" alt="Google Play">
+        </div>
+        <p>Secured Payment Gateways</p>
+        <img src="img/pay/pay.png" alt="Payment Methods">
+    </div>
+    <div class="copyright"><p>©️ 2025 Dressify — An E-Commerce Clothing Website</p></div>
+</footer>
+
+<div id="toast"></div>
+<script src="products.js"></script>
+<script src="script.js"></script>
+<script>
+
+/* ── Demo order database ─────────────────────────────────── */
+var DEMO_ORDERS = {
+    "DRF-20251001": {
+        id: "DRF-20251001",
+        date: "April 28, 2025",
+        status: "out",           // processing | shipped | out | delivered
+        statusLabel: "Out for Delivery",
+        courier: "BlueDart",
+        awb: "BD9876543210",
+        eta: "Today by 8 PM",
+        address: "Minal Residency, Bhopal — 462023",
+        items: [
+            { id: 4, qty: 1, size: "L" },
+            { id: 16, qty: 1, size: "28" }
+        ],
+        events: [
+            { label: "Out for Delivery — Bhopal Hub", time: "Today, 9:14 AM", latest: true },
+            { label: "Arrived at Bhopal Delivery Hub", time: "Today, 5:30 AM", latest: false },
+            { label: "Departed Indore Sorting Centre", time: "Yesterday, 11:00 PM", latest: false },
+            { label: "Shipment picked up by BlueDart", time: "April 29, 3:00 PM", latest: false },
+            { label: "Order packed & dispatched", time: "April 29, 11:00 AM", latest: false },
+            { label: "Payment confirmed", time: "April 28, 10:05 PM", latest: false }
+        ]
+    },
+    "DRF-20251002": {
+        id: "DRF-20251002",
+        date: "April 25, 2025",
+        status: "delivered",
+        statusLabel: "Delivered",
+        courier: "Delhivery",
+        awb: "DL1234567890",
+        eta: "Delivered on April 27",
+        address: "Minal Residency, Bhopal — 462023",
+        items: [
+            { id: 32, qty: 1, size: "M" }
+        ],
+        events: [
+            { label: "Delivered successfully", time: "April 27, 2:15 PM", latest: true },
+            { label: "Out for Delivery — Bhopal", time: "April 27, 8:00 AM", latest: false },
+            { label: "Reached Bhopal Hub", time: "April 26, 6:30 PM", latest: false },
+            { label: "In transit — Nagpur", time: "April 26, 10:00 AM", latest: false },
+            { label: "Shipment handed to Delhivery", time: "April 25, 4:00 PM", latest: false },
+            { label: "Order placed & payment verified", time: "April 25, 2:30 PM", latest: false }
+        ]
+    }
+};
+
+var STEPS = [
+    { icon: "fas fa-check-circle",   label: "Order Placed"    },
+    { icon: "fas fa-box-open",       label: "Order Packed"    },
+    { icon: "fas fa-shipping-fast",  label: "Shipped"         },
+    { icon: "fas fa-truck",          label: "Out for Delivery"},
+    { icon: "fas fa-home",           label: "Delivered"       }
+];
+
+var STATUS_STEP = { processing: 1, shipped: 2, out: 3, delivered: 4 };
+var STATUS_PILL = {
+    processing: '<span class="status-pill status-processing">Processing</span>',
+    shipped:    '<span class="status-pill status-shipped">Shipped</span>',
+    out:        '<span class="status-pill status-out">Out for Delivery</span>',
+    delivered:  '<span class="status-pill status-delivered">Delivered ✓</span>'
+};
+
+/* ── Main track function ─────────────────────────────────── */
+function trackOrder(orderId) {
+    var input = document.getElementById("track-input");
+    var errEl = document.getElementById("track-error");
+    var id = (orderId || input.value.trim()).toUpperCase();
+
+    errEl.style.display = "none";
+
+    if (!id) {
+        errEl.textContent = "⚠️ Please enter your Order ID.";
+        errEl.style.display = "block";
+        return;
+    }
+    if (!id.startsWith("DRF-") || id.length < 8) {
+        errEl.textContent = "⚠️ Invalid format. Order IDs look like DRF-20251234.";
+        errEl.style.display = "block";
+        return;
+    }
+
+    var order = DEMO_ORDERS[id];
+    if (!order) {
+        errEl.textContent = "❌ Order not found. Please check the ID and try again. Try DRF-20251001 or DRF-20251002 for a demo.";
+        errEl.style.display = "block";
+        document.getElementById("track-result").style.display = "none";
+        return;
+    }
+
+    if (orderId) input.value = id;
+    renderTrackingResult(order);
+}
+
+/* ── Render result card ──────────────────────────────────── */
+function renderTrackingResult(order) {
+    var resultEl = document.getElementById("track-result");
+    var activeStep = STATUS_STEP[order.status];
+
+    /* progress bar width */
+    var pct = (activeStep / (STEPS.length - 1)) * 80;
+
+    /* steps HTML */
+    var stepsHtml = STEPS.map(function(s, i) {
+        var cls = i < activeStep ? "done" : i === activeStep ? "active" : "";
+        return '<div class="progress-step">' +
+            '<div class="step-dot ' + cls + '"><i class="' + s.icon + '"></i></div>' +
+            '<div class="step-label ' + cls + '">' + s.label + '</div>' +
+            '</div>';
+    }).join('');
+
+    /* events HTML */
+    var eventsHtml = order.events.map(function(e) {
+        return '<div class="event-item">' +
+            '<div class="event-dot ' + (e.latest ? 'latest' : 'past') + '"></div>' +
+            '<div class="event-info">' +
+                '<h6>' + e.label + '</h6>' +
+                '<p>' + e.time + '</p>' +
+            '</div></div>';
+    }).join('');
+
+    /* items HTML */
+    var itemsHtml = order.items.map(function(item) {
+        var p = getProductById(item.id);
+        if (!p) return '';
+        return '<div class="order-product">' +
+            '<img src="' + p.img + '" alt="' + p.name + '" onerror="this.style.background=\'#f0f0f0\'">' +
+            '<div class="order-product-info">' +
+                '<h6>' + p.name + '</h6>' +
+                '<p>Size: ' + item.size + ' &nbsp;|&nbsp; Qty: ' + item.qty + '</p>' +
+            '</div>' +
+            '<div class="order-product-price">₹' + (p.price * item.qty).toLocaleString('en-IN') + '</div>' +
+            '</div>';
+    }).join('');
+
+    resultEl.innerHTML =
+        '<div class="result-card">' +
+            '<div class="result-header">' +
+                '<div>' +
+                    '<h4>Order #' + order.id + '</h4>' +
+                    '<p>Placed on ' + order.date + ' &nbsp;|&nbsp; ' +
+                    '<i class="fas fa-truck" style="color:#088178;"></i> ' + order.courier +
+                    ' — AWB: ' + order.awb + '</p>' +
+                '</div>' +
+                STATUS_PILL[order.status] +
+            '</div>' +
+
+            /* Progress steps */
+            '<div class="progress-track">' +
+                '<div class="progress-bar-fill" style="width:' + pct + '%;"></div>' +
+                stepsHtml +
+            '</div>' +
+
+            /* ETA strip */
+            '<div style="text-align:center;margin:10px 0 24px;">' +
+                '<span style="background:#f0faf9;color:#088178;padding:8px 18px;border-radius:20px;font-size:13px;font-weight:700;">' +
+                '<i class="fas fa-clock"></i> &nbsp;' + order.eta + '</span>' +
+            '</div>' +
+
+            /* Delivery address */
+            '<div style="font-size:13px;color:#666;margin-bottom:20px;padding:12px 16px;background:#f9fafb;border-radius:8px;">' +
+                '<i class="fas fa-map-marker-alt" style="color:#088178;margin-right:6px;"></i>' +
+                '<strong>Delivering to:</strong> ' + order.address +
+            '</div>' +
+
+            /* Timeline events */
+            '<div class="timeline-events">' +
+                '<h5><i class="fas fa-list-ul" style="color:#088178;margin-right:6px;"></i>Shipment Events</h5>' +
+                eventsHtml +
+            '</div>' +
+
+            /* Order items */
+            '<div class="order-items-section">' +
+                '<h5><i class="fas fa-box" style="color:#088178;margin-right:6px;"></i>Items in This Order</h5>' +
+                itemsHtml +
+            '</div>' +
+
+            /* Help */
+            '<div class="help-strip">' +
+                '<i class="fas fa-headset"></i>' +
+                '<p>Have an issue with this delivery? Our support team is here to help.</p>' +
+                '<a href="contact.html">Contact Support</a>' +
+            '</div>' +
+        '</div>';
+
+    resultEl.style.display = "block";
+    resultEl.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+/* ── Load recent orders from localStorage ─────────────────── */
+function loadRecentOrders() {
+    var section = document.getElementById("recent-orders-section");
+    var user = getCurrentUser ? getCurrentUser() : null;
+    var orders = JSON.parse(localStorage.getItem("dressify_orders") || "[]");
+
+    if (!orders.length) {
+        /* Show demo orders as examples */
+        section.innerHTML =
+            '<h3>Demo Orders</h3>' +
+            '<p style="font-size:13.5px;color:#888;margin-bottom:20px;">These are sample orders to demonstrate the tracking feature.</p>' +
+            Object.values(DEMO_ORDERS).map(function(o) {
+                var total = o.items.reduce(function(sum, item) {
+                    var p = getProductById(item.id);
+                    return sum + (p ? p.price * item.qty : 0);
+                }, 0);
+                return '<div class="order-row" onclick="trackOrder(\'' + o.id + '\')">' +
+                    '<div class="order-row-id">' + o.id + '</div>' +
+                    '<div class="order-row-date">' + o.date + '</div>' +
+                    '<div class="order-row-total">₹' + total.toLocaleString('en-IN') + '</div>' +
+                    STATUS_PILL[o.status] +
+                    '<button class="order-row-track">Track</button>' +
+                    '</div>';
+            }).join('');
+        return;
+    }
+
+    section.innerHTML =
+        '<h3>Your Recent Orders</h3>' +
+        orders.slice(-5).reverse().map(function(o) {
+            return '<div class="order-row">' +
+                '<div class="order-row-id">' + (o.id || "—") + '</div>' +
+                '<div class="order-row-date">' + (o.date || "—") + '</div>' +
+                '<div class="order-row-total">₹' + ((o.total || 0).toLocaleString('en-IN')) + '</div>' +
+                '<span class="order-row-status status-pill status-processing">Processing</span>' +
+                '<button class="order-row-track" onclick="showToast(\'Live tracking coming soon!\',\'truck\')">Track</button>' +
+                '</div>';
+        }).join('');
+}
+
+document.addEventListener("DOMContentLoaded", function() {
+    loadRecentOrders();
+    /* Auto-track if order ID in URL e.g. track-order.html?id=DRF-20251001 */
+    var params = new URLSearchParams(window.location.search);
+    var urlId = params.get("id");
+    if (urlId) {
+        document.getElementById("track-input").value = urlId.toUpperCase();
+        trackOrder(urlId.toUpperCase());
+    }
+});
+
+/* Allow Enter key */
+document.getElementById("track-input").addEventListener("keydown", function(e) {
+    if (e.key === "Enter") trackOrder();
+});
+</script>
+</body>
+</html>

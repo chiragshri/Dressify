@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cart — Dressify</title>
+    <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.15.4/css/all.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ===== HEADER ===== -->
+<section id="header">
+    <a href="index.html"><img src="img/logo.png.png" class="logo" alt="Dressify Logo"></a>
+    <nav>
+        <ul id="navbar">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="shop.html">Shop</a></li>
+            <li><a href="contact.html">Contact</a></li>
+            <li><a href="ai-outfit.html" class="ai-nav-btn"><i class="fas fa-magic"></i> AI Outfit</a></li>
+            <li id="nav-login-item"><a href="login.html">Login</a></li>
+            <li id="nav-signup-item"><a href="signup.html">Sign Up</a></li>
+            <li id="nav-user-item" style="display:none;"><a href="#" id="nav-username" class="nav-user-name"></a></li>
+            <li id="nav-logout-item" style="display:none;"><a href="#" onclick="logoutUser(); return false;">Logout</a></li>
+            <li style="position:relative;">
+                <a href="cart.html" class="active"><i class="fas fa-shopping-bag"></i></a>
+                <span id="cart-badge" class="cart-count-badge" style="display:none;">0</span>
+            </li>
+        </ul>
+    </nav>
+    <div id="mobile-nav-icon"><i class="fas fa-bars" onclick="myMenuFunction()"></i></div>
+</section>
+
+<!-- ===== PAGE HEADER ===== -->
+<section id="page-header">
+    <h2><i class="fas fa-shopping-bag"></i> Your Cart</h2>
+    <p>Review your items and proceed to checkout</p>
+</section>
+
+<!-- ===== CART CONTENT ===== -->
+<div id="cart-section">
+    <h2>Shopping Cart <span id="cart-title-count" style="font-size:18px;color:#088178;font-weight:400;"></span></h2>
+
+    <!-- Empty state -->
+    <div class="empty-cart" id="empty-cart" style="display:none;">
+        <i class="fas fa-shopping-bag"></i>
+        <h3>Your cart is empty</h3>
+        <p>Looks like you haven't added any items yet.</p>
+        <a href="shop.html">Start Shopping</a>
+    </div>
+
+    <!-- Cart with items -->
+    <div class="cart-layout" id="cart-layout" style="display:none;">
+        <div class="cart-items" id="cart-items-list"></div>
+
+        <div class="cart-summary">
+            <h3>Order Summary</h3>
+            <div class="summary-row"><span class="label">Subtotal</span><span id="summary-subtotal">₹0</span></div>
+            <div class="summary-row"><span class="label">Delivery</span><span id="summary-delivery">Free</span></div>
+            <div class="summary-row"><span class="label">Discount</span><span id="summary-discount" style="color:#ef3636;">-₹0</span></div>
+            <div class="summary-row total"><span class="label">Total</span><span id="summary-total">₹0</span></div>
+
+            <div class="promo-row">
+                <input type="text" id="promo-input" placeholder="Promo code">
+                <button onclick="applyPromo()">Apply</button>
+            </div>
+            <p id="promo-msg" style="font-size:12px;margin:0;display:none;"></p>
+
+            <button class="checkout-btn" onclick="goCheckout()">
+                <i class="fas fa-lock"></i> Proceed to Checkout
+            </button>
+            <a href="shop.html" class="continue-shopping">← Continue Shopping</a>
+
+            <div style="margin-top:15px;text-align:center;">
+                <img src="img/pay/pay.png" alt="Secure Payment" style="width:80%;opacity:0.7;">
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ===== FOOTER ===== -->
+<footer class="section-p1">
+    <div class="col">
+        <img class="logo" src="img/logo.png.png" alt="Logo">
+        <h4>Contact</h4>
+        <p><strong>Address:</strong> Minal Residency, Bhopal</p>
+        <p><strong>Phone:</strong> +91 9301460255</p>
+        <div class="follow">
+            <h4>Follow us</h4>
+            <div class="icon">
+                <i class="fab fa-facebook-f"></i>
+                <i class="fab fa-twitter"></i>
+                <i class="fab fa-instagram"></i>
+                <i class="fab fa-pinterest-p"></i>
+                <i class="fab fa-youtube"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <h4>About</h4>
+        <a href="about.html">About us</a>
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="terms.html">Terms &amp; Conditions</a>
+        <a href="delivery.html">Delivery Information</a>
+    </div>
+    <div class="col">
+        <h4>My Account</h4>
+        <a href="login.html">Sign In</a>
+        <a href="signup.html">Sign Up</a>
+        <a href="cart.html">View Cart</a>
+        <a href="track-order.html">Track My Order</a>
+    </div>
+    <div class="col install">
+        <h4>Install App</h4>
+        <p>From App Store or Google Play</p>
+        <div class="row">
+            <img src="img/pay/app.jpg" alt="App Store">
+            <img src="img/pay/play.jpg" alt="Google Play">
+        </div>
+        <p>Secured Payment Gateways</p>
+        <img src="img/pay/pay.png" alt="Payment Methods">
+    </div>
+    <div class="copyright">
+        <p>&#169; 2025 Dressify — An E-Commerce Clothing Website</p>
+    </div>
+</footer>
+
+<div id="toast"></div>
+
+<script src="products.js"></script>
+<script src="script.js"></script>
+<script>
+var promoApplied = false;
+var discountAmount = 0;
+
+function renderCart() {
+    var cart = getCart();
+    var emptyEl  = document.getElementById("empty-cart");
+    var layoutEl = document.getElementById("cart-layout");
+    var titleCount = document.getElementById("cart-title-count");
+
+    if (!cart.length) {
+        emptyEl.style.display  = "block";
+        layoutEl.style.display = "none";
+        titleCount.textContent = "";
+        return;
+    }
+
+    emptyEl.style.display  = "none";
+    layoutEl.style.display = "flex";
+    titleCount.textContent = "(" + getCartCount() + " item" + (getCartCount()>1?"s":"") + ")";
+
+    var listEl = document.getElementById("cart-items-list");
+    listEl.innerHTML = cart.map(function(item){
+        // Always resolve img live from DRESSIFY_PRODUCTS; stale localStorage paths never break display
+        var liveProduct = getProductById(item.id);
+        var resolvedImg = (liveProduct && liveProduct.img) ? liveProduct.img : (item.img || "");
+        return `
+        <div class="cart-item" id="item-${item.key.replace('_','-')}">
+            <img src="${resolvedImg}" alt="${item.name}" onerror="this.style.background='#f0f0f0'">
+            <div class="cart-item-info">
+                <div class="brand">${item.brand}</div>
+                <h5>${item.name}</h5>
+                <div class="size-info">Size: <strong>${item.size}</strong></div>
+                <div class="price">₹${item.price.toLocaleString('en-IN')} each</div>
+                <div class="cart-item-actions">
+                    <button class="qty-btn" onclick="changeItemQty('${item.key}',-1)">−</button>
+                    <span class="qty-display">${item.qty}</span>
+                    <button class="qty-btn" onclick="changeItemQty('${item.key}',1)">+</button>
+                    <a href="sproduct.html?id=${item.id}" style="margin-left:8px;font-size:12px;color:#088178;text-decoration:none;">View</a>
+                </div>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px;">
+                <button class="remove-btn" onclick="removeItem('${item.key}')" title="Remove"><i class="fas fa-trash-alt"></i></button>
+                <div class="cart-item-subtotal">₹${(item.price * item.qty).toLocaleString('en-IN')}</div>
+            </div>
+        </div>`;
+    }).join('');
+
+    updateSummary();
+}
+
+function changeItemQty(key, delta) {
+    updateQty(key, delta);
+    renderCart();
+}
+
+function removeItem(key) {
+    removeFromCart(key);
+    showToast("Item removed from cart", "trash-alt");
+    renderCart();
+}
+
+function updateSummary() {
+    var subtotal = getCartTotal();
+    var delivery = subtotal >= 999 ? 0 : 99;
+    var total    = subtotal + delivery - discountAmount;
+
+    document.getElementById("summary-subtotal").textContent = "₹" + subtotal.toLocaleString("en-IN");
+    document.getElementById("summary-delivery").textContent = delivery === 0 ? "Free" : "₹" + delivery;
+    document.getElementById("summary-discount").textContent = "-₹" + discountAmount.toLocaleString("en-IN");
+    document.getElementById("summary-total").textContent    = "₹" + Math.max(0,total).toLocaleString("en-IN");
+}
+
+function applyPromo() {
+    var code  = document.getElementById("promo-input").value.trim().toUpperCase();
+    var msgEl = document.getElementById("promo-msg");
+    var validCodes = { DRESS10: 10, DRESSIFY20: 20, WELCOME15: 15 };
+
+    if (!code) { msgEl.textContent = "Please enter a promo code."; msgEl.style.color = "#ef3636"; msgEl.style.display = "block"; return; }
+    if (promoApplied) { msgEl.textContent = "A promo code is already applied."; msgEl.style.color = "#ef3636"; msgEl.style.display = "block"; return; }
+
+    if (validCodes[code]) {
+        var pct = validCodes[code];
+        discountAmount = Math.floor(getCartTotal() * pct / 100);
+        promoApplied = true;
+        msgEl.textContent = "✓ Code applied! You saved " + pct + "% (₹" + discountAmount + ")";
+        msgEl.style.color = "#088178";
+        msgEl.style.display = "block";
+        showToast("Promo code " + code + " applied! " + pct + "% off", "tag");
+        updateSummary();
+    } else {
+        msgEl.textContent = "Invalid promo code. Try DRESS10, DRESSIFY20 or WELCOME15";
+        msgEl.style.color = "#ef3636";
+        msgEl.style.display = "block";
+    }
+}
+
+function goCheckout() {
+    if (!getCart().length) return;
+    var user = getCurrentUser();
+    if (!user) {
+        showToast("Please login to checkout!", "user");
+        setTimeout(function(){ window.location.href = "login.html?redirect=checkout.html"; }, 1200);
+        return;
+    }
+    // Store summary for checkout
+    localStorage.setItem("dressify_checkout_discount", discountAmount);
+    window.location.href = "checkout.html";
+}
+
+document.addEventListener("DOMContentLoaded", renderCart);
+</script>
+</body>
+</html>
